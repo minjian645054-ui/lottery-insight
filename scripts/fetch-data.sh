@@ -47,33 +47,46 @@ fetch_spt dlt  85;   sleep 3
 fetch_spt pl3  35;   sleep 3
 fetch_spt pl5  350133
 
+# 任一彩种抓取失败都不写文件：空数据一旦提交，线上站点会直接变成 0 个彩种
+KEYS="ssq qlc fc3d kl8 dlt pl3 pl5"
+missing=""
+for k in $KEYS; do
+  [ -f "$TMP/$k.json" ] || missing="$missing $k"
+done
+if [ -n "$missing" ]; then
+  echo "抓取不完整（缺:$missing），保留原有 $OUT 不覆盖。"
+  rm -rf "$TMP"
+  exit 1
+fi
+
+NEW="$TMP/draws.js"
 echo "window.__LOTT_DATA__ = {
   \"generatedAt\": \"$(date '+%Y-%m-%d %H:%M:%S')\",
   \"note\": \"数据源：中国福利彩票官网 cwl.gov.cn、中国体育彩票 webapi.sporttery.cn\",
-  \"raw\": {" > "$OUT"
+  \"raw\": {" > "$NEW"
 
 first=1
-for k in ssq qlc fc3d kl8 dlt pl3 pl5; do
-  [ -f "$TMP/$k.json" ] || continue
-  if [ $first -eq 0 ]; then echo "," >> "$OUT"; fi
+for k in $KEYS; do
+  if [ $first -eq 0 ]; then echo "," >> "$NEW"; fi
   first=0
-  printf '    "%s": ' "$k" >> "$OUT"
-  tr -d '\n\r' < "$TMP/$k.json" >> "$OUT"
+  printf '    "%s": ' "$k" >> "$NEW"
+  tr -d '\n\r' < "$TMP/$k.json" >> "$NEW"
 done
 
 echo "
   }
-};" >> "$OUT"
-
-SIZE=$(wc -c < "$OUT")
-echo "已写入 $OUT ($SIZE 字节)"
+};" >> "$NEW"
 
 # 校验生成的 JS 是否为合法 JSON 结构（用 shell 粗校验括号配平）
-opens=$(tr -cd '{' < "$OUT" | wc -c)
-closes=$(tr -cd '}' < "$OUT" | wc -c)
+opens=$(tr -cd '{' < "$NEW" | wc -c)
+closes=$(tr -cd '}' < "$NEW" | wc -c)
 if [ "$opens" != "$closes" ]; then
-  echo "警告：大括号不配平（$opens/$closes），抓取可能被截断，请重跑。"
+  echo "警告：大括号不配平（$opens/$closes），抓取可能被截断，保留原有 $OUT。"
+  rm -rf "$TMP"
   exit 1
 fi
+
+mv "$NEW" "$OUT"
+echo "已写入 $OUT ($(wc -c < "$OUT") 字节)"
 echo "完成。"
 rm -rf "$TMP"

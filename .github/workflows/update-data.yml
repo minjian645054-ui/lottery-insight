@@ -25,13 +25,16 @@ jobs:
           LIMIT: ${{ github.event.inputs.limit || '120' }}
         run: |
           # GitHub  runner 在海外，官方接口可能对非大陆 IP 限流；失败则退避重试
+          ok=0
           for attempt in 1 2 3; do
-            if bash scripts/fetch-data.sh "$LIMIT"; then
-              break
-            fi
+            if bash scripts/fetch-data.sh "$LIMIT"; then ok=1; break; fi
             echo "第 $attempt 次抓取不完整，等待 90 秒后重试"
             sleep 90
           done
+          if [ "$ok" -ne 1 ]; then
+            echo "三次抓取均失败，保留仓库中已有的 data/draws.js"
+            exit 1
+          fi
           head -c 200 data/draws.js
           wc -c data/draws.js
 
