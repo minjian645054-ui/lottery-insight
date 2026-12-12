@@ -816,13 +816,7 @@
     ({ draw: viewDraw, analysis: viewAnalysis, reco: viewReco, backtest: viewBacktest, saved: viewSaved, about: viewAbout }[STATE.tab])(root);
   }
 
-  function boot() {
-    var raw = global.__LOTT_DATA__;
-    if (!raw || !raw.raw) {
-      document.getElementById('view').innerHTML =
-        '<div class="empty">没有读到 data/draws.js。请先运行 <code>bash scripts/fetch-data.sh</code> 生成数据文件，再刷新本页。</div>';
-      return;
-    }
+  function applyData(raw) {
     STATE.series = LOTT.normalizeAll(raw.raw);
     var loaded = [];
     LOTT.keys.forEach(function (k) {
@@ -836,7 +830,25 @@
     refresh();
   }
 
-  global.APP = { state: STATE, refresh: refresh };
+  function boot() {
+    var raw = global.__LOTT_DATA__;
+    if (!raw || !raw.raw) {
+      document.getElementById('view').innerHTML =
+        '<div class="empty">没有读到 data/draws.js。请先运行 <code>bash scripts/fetch-data.sh</code> 生成数据文件，再刷新本页。</div>';
+      return;
+    }
+    applyData(raw);
+  }
+
+  /* APK 壳联网拉到更新的数据后调用：重新归一化并重绘 */
+  function reload() {
+    var raw = global.__LOTT_DATA__;
+    if (!raw || !raw.raw) return false;
+    applyData(raw);
+    return true;
+  }
+
+  global.APP = { state: STATE, refresh: refresh, reload: reload };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
