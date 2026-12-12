@@ -1,0 +1,48 @@
+name: 每日更新开奖数据
+
+on:
+  schedule:
+    # 23:45 北京时间（UTC 15:45），此时当日各彩种开奖公告均已发布
+    - cron: '45 15 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: '每个彩种抓取的期数'
+        required: false
+        default: '120'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 抓取开奖数据
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '120' }}
+        run: |
+          # GitHub  runner 在海外，官方接口可能对非大陆 IP 限流；失败则退避重试
+          for attempt in 1 2 3; do
+            if bash scripts/fetch-data.sh "$LIMIT"; then
+              break
+            fi
+            echo "第 $attempt 次抓取不完整，等待 90 秒后重试"
+            sleep 90
+          done
+          head -c 200 data/draws.js
+          wc -c data/draws.js
+
+      - name: 提交数据更新
+        run: |
+          git config user.name "lottery-data-bot"
+          git config user.email "bot@local"
+          if git diff --quiet -- data/draws.js; then
+            echo "数据无变化，跳过提交"
+            exit 0
+          fi
+          git add data/draws.js
+          git commit -m "data: 更新开奖数据 $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push

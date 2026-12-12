@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12141a">
+<meta name="description" content="彩票开奖查询、统计分析与回测验证 —— 数据来自福彩与体彩官方公开接口">
+<title>彩票数据台 · 开奖查询 / 统计分析 / 回测</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e0533d'/><text y='72' x='50' text-anchor='middle' font-size='58' fill='white' font-family='sans-serif'>彩</text></svg>">
+<link rel="stylesheet" href="assets/app.css">
+<script>
+  window.__ERRS__ = [];
+  window.addEventListener('error', function (e) {
+    window.__ERRS__.push((e.message || 'error') + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
+    var box = document.getElementById('errbox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'errbox';
+      box.style.cssText = 'background:#ffe9e6;color:#8a1c0c;padding:10px 14px;font:12px/1.6 monospace;border-bottom:1px solid #e0a99d';
+      document.documentElement.insertBefore(box, document.body);
+    }
+    box.textContent = '脚本错误：\n' + window.__ERRS__.join('\n');
+  });
+</script>
+</head>
+<body>
+<header class="hd">
+  <div class="hd-row">
+    <div class="brand">
+      <span class="logo">彩</span>
+      <div>
+        <h1>彩票数据台</h1>
+        <p class="sub">开奖事实 · 统计分析 · 回测验证</p>
+      </div>
+    </div>
+    <div class="brand-right">
+      <span class="badge">仅数据分析，不含购彩</span>
+    </div>
+  </div>
+  <nav id="lotteryChips" class="chips"></nav>
+  <nav id="tabs" class="tabs"></nav>
+</header>
+
+<main id="view" class="view"></main>
+
+<footer class="ft">
+  <div id="diag" class="dim">正在载入数据…</div>
+  <div class="dim">数据源：中国福利彩票官网 / 中国体彩网公开开奖接口。本工具不构成任何投注建议，未满 18 周岁禁止购彩。</div>
+</footer>
+
+<script src="data/draws.js"></script>
+<script src="assets/lotteries.js"></script>
+<script src="assets/analysis.js"></script>
+<script src="assets/recommend.js"></script>
+<script src="assets/backtest.js"></script>
+<script src="assets/charts.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "彩票数据台 · 开奖查询与统计分析",
+  "short_name": "彩票数据台",
+  "description": "查询福彩/体彩官方公开开奖数据，做频率、遗漏、形态统计分析与历史回测验证。不含购彩功能。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6f9",
+  "theme_color": "#12141a",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
