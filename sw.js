@@ -1,5 +1,5 @@
 /* 离线优先的应用外壳缓存；data/ 目录走网络优先，避免读到过期开奖数据 */
-var SHELL = 'lott-shell-v1';
+var SHELL = 'lott-shell-v2';
 var ASSETS = [
   './',
   'index.html',

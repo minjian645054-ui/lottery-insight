@@ -34,7 +34,7 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 "$BT/aapt2.exe" link -o "$OUT/unsigned.apk" -I "$PLATFORM" \
   --manifest "$APP/AndroidManifest.xml" \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code "${VERSION_CODE:-1}" --version-name "${VERSION_NAME:-1.0}" \
+  --version-code "${VERSION_CODE:-2}" --version-name "${VERSION_NAME:-1.1}" \
   --java "$OUT/gen" -A "$APP/assets" "$OUT/res.zip"
 
 echo "== 2.5/7 修正 assets 路径分隔符 =="

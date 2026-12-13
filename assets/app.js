@@ -848,8 +848,43 @@
     return true;
   }
 
+  /* 「更新数据」：APK 内走原生直连官方接口；网页版只能重新拉线上的数据文件 */
+  function remoteRefresh() {
+    var diag = document.getElementById('diag');
+    if (global.AndroidBridge && global.AndroidBridge.refresh) {
+      if (diag) diag.textContent = '正在从官方接口抓取最新开奖（7 个彩种，约 30 秒）…';
+      global.AndroidBridge.refresh();
+      return;
+    }
+    if (diag) diag.textContent = '正在从线上拉取数据…';
+    fetch('data/draws.js?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (text) {
+        var a = text.indexOf('{');
+        var b = text.lastIndexOf('}');
+        if (a < 0 || b <= a) throw new Error('bad file');
+        var d = JSON.parse(text.slice(a, b + 1));
+        if (!d.raw) throw new Error('no raw');
+        global.__LOTT_DATA__ = d;
+        applyData(d);
+      })
+      .catch(function () {
+        if (diag) diag.textContent = '更新失败：没拿到新的数据文件。手机上请装 APK 版，可直接从官方接口更新。';
+      });
+  }
+
   global.APP = { state: STATE, refresh: refresh, reload: reload };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  function init() {
+    var btn = document.getElementById('btnRefresh');
+    if (btn) btn.onclick = remoteRefresh;
+    boot();
+    // APK 壳需要知道页面当前数据的抓取时间，用来判断缓存/线上数据是否更新
+    if (global.AndroidBridge && global.AndroidBridge.noteCurrent && global.__LOTT_DATA__) {
+      try { global.AndroidBridge.noteCurrent(global.__LOTT_DATA__.generatedAt || ''); } catch (e) {}
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })(window);
